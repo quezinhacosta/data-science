@@ -1,5 +1,6 @@
 import React from 'react';
 import { GradientDescentSimulator } from '@/components/simulators/GradientDescentSimulator';
+import { OverfittingRegularizationSimulator } from '@/components/simulators/OverfittingRegularizationSimulator';
 import { Callout } from '@/components/ui/Callout';
 import { MathView } from '@/components/ui/MathView';
 import { Code2, ArrowRight, Scale, ShieldCheck, Layers } from 'lucide-react';
@@ -260,6 +261,8 @@ export default function LinearModelsPage() {
             Lasso (<MathView math="\Omega(w) = \alpha \|w\|_1" />).
           </div>
         </div>
+
+        <OverfittingRegularizationSimulator />
       </section>
 
       {/* 7. Código em Python Puro */}
