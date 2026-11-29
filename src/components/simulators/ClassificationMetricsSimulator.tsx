@@ -79,6 +79,7 @@ export function ClassificationMetricsSimulator() {
   const [datasetKey, setDatasetKey] = useState<string>('caderno');
   const [threshold, setThreshold] = useState<number>(0.6);
   const [curveMode, setCurveMode] = useState<'roc' | 'pr'>('roc');
+  const [rocXAxis, setRocXAxis] = useState<'fpr' | 'tnr'>('fpr');
 
   const samples = DATASETS[datasetKey].samples;
   const metrics = useMemo(() => computeMetrics(samples, threshold), [samples, threshold]);
@@ -298,24 +299,42 @@ export function ClassificationMetricsSimulator() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                {curveMode === 'roc' ? 'Curva ROC (TPR vs. FPR)' : 'Curva Precision × Recall'}
+                {curveMode === 'roc'
+                  ? rocXAxis === 'fpr'
+                    ? 'Curva ROC (TPR vs. FPR)'
+                    : 'Curva ROC (TPR vs. TNR • Caderno)'
+                  : 'Curva Precision × Recall'}
               </div>
               <div className="text-xs font-mono text-cyan-300 mt-0.5">
                 AUC (Área sob a ROC) = {exactRoc.auc.toFixed(3)}
               </div>
             </div>
-            <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+            <div className="flex flex-wrap gap-1 rounded-lg bg-slate-950 p-1 border border-slate-800">
               <button
-                onClick={() => setCurveMode('roc')}
-                className={`px-2.5 py-1 rounded text-[11px] font-semibold ${
-                  curveMode === 'roc' ? 'bg-cyan-600 text-white' : 'text-slate-400'
+                onClick={() => {
+                  setCurveMode('roc');
+                  setRocXAxis('fpr');
+                }}
+                className={`px-2 py-1 rounded text-[11px] font-semibold ${
+                  curveMode === 'roc' && rocXAxis === 'fpr' ? 'bg-cyan-600 text-white' : 'text-slate-400'
                 }`}
               >
-                ROC
+                ROC (FPR)
+              </button>
+              <button
+                onClick={() => {
+                  setCurveMode('roc');
+                  setRocXAxis('tnr');
+                }}
+                className={`px-2 py-1 rounded text-[11px] font-semibold ${
+                  curveMode === 'roc' && rocXAxis === 'tnr' ? 'bg-cyan-600 text-white' : 'text-slate-400'
+                }`}
+              >
+                ROC (TNR)
               </button>
               <button
                 onClick={() => setCurveMode('pr')}
-                className={`px-2.5 py-1 rounded text-[11px] font-semibold ${
+                className={`px-2 py-1 rounded text-[11px] font-semibold ${
                   curveMode === 'pr' ? 'bg-cyan-600 text-white' : 'text-slate-400'
                 }`}
               >
@@ -331,7 +350,7 @@ export function ClassificationMetricsSimulator() {
             {curveMode === 'roc' ? (
               <>
                 <text x={svgW - pad} y={svgH - 12} fill="#94a3b8" fontSize="10" textAnchor="end" fontFamily="monospace">
-                  FPR (1 - Especificidade) →
+                  {rocXAxis === 'fpr' ? 'FPR (1 - TNR) →' : 'TNR (Especificidade) →'}
                 </text>
                 <text x={pad} y={20} fill="#94a3b8" fontSize="10" fontFamily="monospace">
                   ↑ TPR (Recall)
@@ -339,9 +358,9 @@ export function ClassificationMetricsSimulator() {
                 {/* Random baseline diagonal */}
                 <line
                   x1={mapX(0)}
-                  y1={mapY(0)}
+                  y1={mapY(rocXAxis === 'fpr' ? 0 : 1)}
                   x2={mapX(1)}
-                  y2={mapY(1)}
+                  y2={mapY(rocXAxis === 'fpr' ? 1 : 0)}
                   stroke="#475569"
                   strokeDasharray="4 4"
                   strokeWidth="1.5"
@@ -351,11 +370,13 @@ export function ClassificationMetricsSimulator() {
                   fill="none"
                   stroke="#06b6d4"
                   strokeWidth="2.5"
-                  points={exactRoc.pts.map((p) => `${mapX(p.fpr)},${mapY(p.tpr)}`).join(' ')}
+                  points={exactRoc.pts
+                    .map((p) => `${mapX(rocXAxis === 'fpr' ? p.fpr : p.tnr)},${mapY(p.tpr)}`)
+                    .join(' ')}
                 />
                 {/* Current threshold dot */}
                 <circle
-                  cx={mapX(metrics.fpr)}
+                  cx={mapX(rocXAxis === 'fpr' ? metrics.fpr : metrics.tnr)}
                   cy={mapY(metrics.tpr)}
                   r="6"
                   fill="#ef4444"
