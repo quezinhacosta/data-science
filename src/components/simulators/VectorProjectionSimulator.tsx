@@ -173,61 +173,68 @@ export function VectorProjectionSimulator() {
             </div>
 
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800/80">
+              <defs>
+                <clipPath id="proj-clip">
+                  <rect x={16} y={14} width={svgW - 32} height={svgH - 28} />
+                </clipPath>
+              </defs>
               {/* Axes */}
               <line x1={toSvgX(-0.4)} y1={toSvgY(0)} x2={toSvgX(4.8)} y2={toSvgY(0)} stroke="#334155" strokeWidth="1" />
               <line x1={toSvgX(0)} y1={toSvgY(-0.4)} x2={toSvgX(0)} y2={toSvgY(4.8)} stroke="#334155" strokeWidth="1" />
 
-              {/* Subspace Col(X) line */}
-              <line
-                x1={toSvgX(-0.3 * x1)}
-                y1={toSvgY(-0.3 * x2)}
-                x2={toSvgX(2.4 * x1)}
-                y2={toSvgY(2.4 * x2)}
-                stroke="#1e40af"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
+              <g clipPath="url(#proj-clip)">
+                {/* Subspace Col(X) line */}
+                <line
+                  x1={toSvgX(-0.3 * x1)}
+                  y1={toSvgY(-0.3 * x2)}
+                  x2={toSvgX(2.4 * x1)}
+                  y2={toSvgY(2.4 * x2)}
+                  stroke="#1e40af"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                />
 
-              {/* Basis vector x */}
-              <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(x1)} y2={toSvgY(x2)} stroke="#60a5fa" strokeWidth="2.5" />
-              <circle cx={toSvgX(x1)} cy={toSvgY(x2)} r="4" fill="#60a5fa" />
-              <text x={toSvgX(x1) + 6} y={toSvgY(x2) + 4} fill="#93c5fd" fontSize="11" fontFamily="monospace">
-                x
-              </text>
+                {/* Basis vector x */}
+                <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(x1)} y2={toSvgY(x2)} stroke="#60a5fa" strokeWidth="2.5" />
+                <circle cx={toSvgX(x1)} cy={toSvgY(x2)} r="4" fill="#60a5fa" />
+                <text x={toSvgX(x1) + 6} y={toSvgY(x2) + 4} fill="#93c5fd" fontSize="11" fontFamily="monospace">
+                  x
+                </text>
 
-              {/* Orthogonal error vector e = y - yHat */}
-              <line
-                x1={toSvgX(yHat1)}
-                y1={toSvgY(yHat2)}
-                x2={toSvgX(y1)}
-                y2={toSvgY(y2)}
-                stroke="#fb7185"
-                strokeWidth="2.5"
-                strokeDasharray="4 3"
-              />
-              <text
-                x={toSvgX((y1 + yHat1) / 2) + 8}
-                y={toSvgY((y2 + yHat2) / 2)}
-                fill="#fda4af"
-                fontSize="11"
-                fontFamily="monospace"
-              >
-                e (90°)
-              </text>
+                {/* Orthogonal error vector e = y - yHat */}
+                <line
+                  x1={toSvgX(yHat1)}
+                  y1={toSvgY(yHat2)}
+                  x2={toSvgX(y1)}
+                  y2={toSvgY(y2)}
+                  stroke="#fb7185"
+                  strokeWidth="2.5"
+                  strokeDasharray="4 3"
+                />
+                <text
+                  x={toSvgX((y1 + yHat1) / 2) + 8}
+                  y={toSvgY((y2 + yHat2) / 2)}
+                  fill="#fda4af"
+                  fontSize="11"
+                  fontFamily="monospace"
+                >
+                  e (90°)
+                </text>
 
-              {/* Projected vector yHat */}
-              <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(yHat1)} y2={toSvgY(yHat2)} stroke="#10b981" strokeWidth="3" />
-              <circle cx={toSvgX(yHat1)} cy={toSvgY(yHat2)} r="5" fill="#10b981" />
-              <text x={toSvgX(yHat1) - 18} y={toSvgY(yHat2) + 16} fill="#34d399" fontSize="11" fontFamily="monospace">
-                ŷ = ŵx
-              </text>
+                {/* Projected vector yHat */}
+                <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(yHat1)} y2={toSvgY(yHat2)} stroke="#10b981" strokeWidth="3" />
+                <circle cx={toSvgX(yHat1)} cy={toSvgY(yHat2)} r="5" fill="#10b981" />
+                <text x={toSvgX(yHat1) - 18} y={toSvgY(yHat2) + 16} fill="#34d399" fontSize="11" fontFamily="monospace">
+                  ŷ = ŵx
+                </text>
 
-              {/* Target vector y */}
-              <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(y1)} y2={toSvgY(y2)} stroke="#f59e0b" strokeWidth="2.5" />
-              <circle cx={toSvgX(y1)} cy={toSvgY(y2)} r="5" fill="#f59e0b" />
-              <text x={toSvgX(y1) + 6} y={toSvgY(y2) - 6} fill="#fcd34d" fontSize="11" fontFamily="monospace">
-                y
-              </text>
+                {/* Target vector y */}
+                <line x1={toSvgX(0)} y1={toSvgY(0)} x2={toSvgX(y1)} y2={toSvgY(y2)} stroke="#f59e0b" strokeWidth="2.5" />
+                <circle cx={toSvgX(y1)} cy={toSvgY(y2)} r="5" fill="#f59e0b" />
+                <text x={toSvgX(y1) + 6} y={toSvgY(y2) - 6} fill="#fcd34d" fontSize="11" fontFamily="monospace">
+                  y
+                </text>
+              </g>
             </svg>
           </div>
 
