@@ -616,6 +616,9 @@ export function GradientDescentSimulator() {
                     <marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
                       <path d="M0,0 L6,3 L0,6 Z" fill="#ef4444" />
                     </marker>
+                    <clipPath id="gd-1d-clip">
+                      <rect x={padding} y={padding} width={svgWidth - 2 * padding} height={svgHeight - 2 * padding} />
+                    </clipPath>
                   </defs>
                   <line x1={padding} y1={svgHeight - padding} x2={svgWidth - padding} y2={svgHeight - padding} stroke="#334155" strokeWidth="1.5" />
                   <line x1={padding} y1={padding} x2={padding} y2={svgHeight - padding} stroke="#334155" strokeWidth="1.5" />
@@ -625,59 +628,62 @@ export function GradientDescentSimulator() {
                   <text x={padding} y={padding - 15} fill="#94a3b8" fontSize="11" textAnchor="start" fontFamily="monospace">
                     ↑ Custo E(w₁) [MSE]
                   </text>
-                  <polyline fill="none" stroke="#3b82f6" strokeWidth="2.5" points={parabolaPoints} />
                   <line x1={scaleX(1.5)} y1={padding} x2={scaleX(1.5)} y2={svgHeight - padding} stroke="#10b981" strokeDasharray="4 4" strokeWidth="1.5" opacity="0.6" />
                   <text x={scaleX(1.5)} y={padding + 10} fill="#10b981" fontSize="10" textAnchor="middle" fontFamily="monospace">
                     w₁* = 1.50
                   </text>
 
-                  {history.map((step, idx) => {
-                    if (idx === history.length - 1) return null;
-                    return (
-                      <circle
-                        key={idx}
-                        cx={scaleX(step.w1)}
-                        cy={scaleY(Math.min(step.error, errMax))}
-                        r="3.5"
-                        fill="#64748b"
-                        opacity="0.6"
-                      />
-                    );
-                  })}
+                  <g clipPath="url(#gd-1d-clip)">
+                    <polyline fill="none" stroke="#3b82f6" strokeWidth="2.5" points={parabolaPoints} />
 
-                  {!isDiverged && (
-                    <line
-                      x1={scaleX(tangentX1)}
-                      y1={scaleY(Math.min(tangentY1, errMax))}
-                      x2={scaleX(tangentX2)}
-                      y2={scaleY(Math.min(tangentY2, errMax))}
-                      stroke="#f59e0b"
-                      strokeWidth="2"
-                      strokeDasharray="3 3"
-                    />
-                  )}
+                    {history.map((step, idx) => {
+                      if (idx === history.length - 1) return null;
+                      return (
+                        <circle
+                          key={idx}
+                          cx={scaleX(step.w1)}
+                          cy={scaleY(Math.min(step.error, errMax))}
+                          r="3.5"
+                          fill="#64748b"
+                          opacity="0.6"
+                        />
+                      );
+                    })}
 
-                  {!isDiverged && (
-                    <g>
-                      <circle
-                        cx={scaleX(currentW1)}
-                        cy={scaleY(Math.min(currentErr, errMax))}
-                        r="8"
-                        fill="#ef4444"
-                        stroke="#ffffff"
-                        strokeWidth="2"
-                      />
+                    {!isDiverged && (
                       <line
-                        x1={scaleX(currentW1)}
-                        y1={scaleY(Math.min(currentErr, errMax))}
-                        x2={scaleX(currentW1 - learningRate * currentGrad)}
-                        y2={scaleY(Math.min(currentErr, errMax))}
-                        stroke="#ef4444"
+                        x1={scaleX(tangentX1)}
+                        y1={scaleY(Math.min(tangentY1, errMax))}
+                        x2={scaleX(tangentX2)}
+                        y2={scaleY(Math.min(tangentY2, errMax))}
+                        stroke="#f59e0b"
                         strokeWidth="2"
-                        markerEnd="url(#arrow)"
+                        strokeDasharray="3 3"
                       />
-                    </g>
-                  )}
+                    )}
+
+                    {!isDiverged && (
+                      <g>
+                        <circle
+                          cx={scaleX(currentW1)}
+                          cy={scaleY(Math.min(currentErr, errMax))}
+                          r="8"
+                          fill="#ef4444"
+                          stroke="#ffffff"
+                          strokeWidth="2"
+                        />
+                        <line
+                          x1={scaleX(currentW1)}
+                          y1={scaleY(Math.min(currentErr, errMax))}
+                          x2={scaleX(currentW1 - learningRate * currentGrad)}
+                          y2={scaleY(Math.min(currentErr, errMax))}
+                          stroke="#ef4444"
+                          strokeWidth="2"
+                          markerEnd="url(#arrow)"
+                        />
+                      </g>
+                    )}
+                  </g>
                 </svg>
               </div>
 
@@ -948,6 +954,11 @@ export function GradientDescentSimulator() {
                 </span>
               </div>
               <svg viewBox={`0 0 ${cW} ${cH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+                <defs>
+                  <clipPath id="gd-2d-clip">
+                    <rect x={cPad} y={cPad} width={cW - 2 * cPad} height={cH - 2 * cPad} />
+                  </clipPath>
+                </defs>
                 <line x1={cPad} y1={cH - cPad} x2={cW - cPad} y2={cH - cPad} stroke="#334155" strokeWidth="1" />
                 <line x1={cPad} y1={cPad} x2={cPad} y2={cH - cPad} stroke="#334155" strokeWidth="1" />
                 <text x={cW - cPad} y={cH - 10} fill="#94a3b8" fontSize="10" textAnchor="end" fontFamily="monospace">
@@ -957,44 +968,46 @@ export function GradientDescentSimulator() {
                   ↑ w₁ (Inclinação)
                 </text>
 
-                {/* Contour rings */}
-                {contourEllipses.map((pts, i) => (
-                  <polygon
-                    key={i}
-                    points={pts}
-                    fill="none"
-                    stroke="#1d4ed8"
-                    strokeWidth="1.2"
-                    opacity={0.85 - i * 0.14}
-                  />
-                ))}
+                <g clipPath="url(#gd-2d-clip)">
+                  {/* Contour rings */}
+                  {contourEllipses.map((pts, i) => (
+                    <polygon
+                      key={i}
+                      points={pts}
+                      fill="none"
+                      stroke="#1d4ed8"
+                      strokeWidth="1.2"
+                      opacity={0.85 - i * 0.14}
+                    />
+                  ))}
 
-                {/* Optimal target */}
-                <circle
-                  cx={mapW0(opt2D.w0Star)}
-                  cy={mapW1(opt2D.w1Star)}
-                  r="5"
-                  fill="#10b981"
-                />
-
-                {/* GD Trajectory */}
-                {path2D.length > 1 && (
-                  <polyline
-                    fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="2"
-                    points={path2D.map((p) => `${mapW0(p.w0)},${mapW1(p.w1)}`).join(' ')}
-                  />
-                )}
-                {path2D.map((p, idx) => (
+                  {/* Optimal target */}
                   <circle
-                    key={idx}
-                    cx={mapW0(p.w0)}
-                    cy={mapW1(p.w1)}
-                    r={idx === path2D.length - 1 ? 5.5 : 2.5}
-                    fill={idx === path2D.length - 1 ? '#ef4444' : '#fbbf24'}
+                    cx={mapW0(opt2D.w0Star)}
+                    cy={mapW1(opt2D.w1Star)}
+                    r="5"
+                    fill="#10b981"
                   />
-                ))}
+
+                  {/* GD Trajectory */}
+                  {path2D.length > 1 && (
+                    <polyline
+                      fill="none"
+                      stroke="#f59e0b"
+                      strokeWidth="2"
+                      points={path2D.map((p) => `${mapW0(p.w0)},${mapW1(p.w1)}`).join(' ')}
+                    />
+                  )}
+                  {path2D.map((p, idx) => (
+                    <circle
+                      key={idx}
+                      cx={mapW0(p.w0)}
+                      cy={mapW1(p.w1)}
+                      r={idx === path2D.length - 1 ? 5.5 : 2.5}
+                      fill={idx === path2D.length - 1 ? '#ef4444' : '#fbbf24'}
+                    />
+                  ))}
+                </g>
               </svg>
             </div>
 
