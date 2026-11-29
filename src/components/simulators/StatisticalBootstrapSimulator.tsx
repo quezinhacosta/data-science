@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { BarChart2, Shuffle, Play, RotateCcw, Sparkles } from 'lucide-react';
 import type { BootstrapResult } from '@/types';
 
@@ -53,6 +53,12 @@ export function StatisticalBootstrapSimulator() {
   const lbMean = mu - seMean * zCrit;
   const ubMean = mu + seMean * zCrit;
 
+  useEffect(() => {
+    const minSlider = Number((mu - 3.5 * sigma).toFixed(1));
+    const maxSlider = Number((mu + 3.5 * sigma).toFixed(1));
+    setXObs((prev) => Math.min(maxSlider, Math.max(minSlider, prev)));
+  }, [mu, sigma]);
+
   const svgW = 500;
   const svgH = 240;
   const pad = 35;
@@ -83,6 +89,17 @@ export function StatisticalBootstrapSimulator() {
     return pts.join(' ');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mu, sigma, lbPop, ubPop]);
+
+  const meanCiPolygonPoints = useMemo(() => {
+    const pts: string[] = [`${mapX(lbMean)},${svgH - pad}`];
+    for (let i = 0; i <= 40; i++) {
+      const xv = lbMean + (i / 40) * (ubMean - lbMean);
+      pts.push(`${mapX(xv)},${mapY(normalPdf(xv, mu, sigma))}`);
+    }
+    pts.push(`${mapX(ubMean)},${svgH - pad}`);
+    return pts.join(' ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mu, sigma, lbMean, ubMean]);
 
   // ==================== TAB 2: BOOTSTRAP ====================
   const [rawInput, setRawInput] = useState<string>('7, 10, 8, 8, 7');
@@ -219,8 +236,10 @@ export function StatisticalBootstrapSimulator() {
             </div>
 
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
-              {/* Confidence interval shaded area */}
-              <polygon points={ciPolygonPoints} fill="#10b981" opacity="0.22" />
+              {/* Population CI shaded area */}
+              <polygon points={ciPolygonPoints} fill="#10b981" opacity="0.18" />
+              {/* Sample mean CI shaded area (depends on N) */}
+              <polygon points={meanCiPolygonPoints} fill="#06b6d4" opacity="0.35" />
 
               {/* Baseline */}
               <line x1={pad} y1={svgH - pad} x2={svgW - pad} y2={svgH - pad} stroke="#334155" strokeWidth="1.5" />
@@ -275,6 +294,17 @@ export function StatisticalBootstrapSimulator() {
                 μ={mu.toFixed(1)}
               </text>
             </svg>
+
+            <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-400 inline-block" />
+                IC da variável (μ ± z·σ)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-cyan-500/60 border border-cyan-400 inline-block" />
+                IC da média (μ ± z·σ/√N)
+              </span>
+            </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
               <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
