@@ -184,7 +184,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   <span className="truncate">{item.title}</span>
                   {item.badge && (
                     <span
-                      className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${
+                      className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${
                         item.highlight
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                           : 'bg-slate-800 text-slate-400'
