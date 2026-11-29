@@ -84,12 +84,14 @@ export function StatisticalBootstrapSimulator() {
   const [lastSingleDraw, setLastSingleDraw] = useState<{ sample: number[]; mean: number } | null>(null);
   const [bootResult, setBootResult] = useState<BootstrapResult | null>(null);
 
-  const baseSample = useMemo(() => {
+  const { baseSample, isSampleInvalid } = useMemo(() => {
     const parsed = rawInput
       .split(',')
       .map((s) => parseFloat(s.trim()))
-      .filter((n) => !isNaN(n));
-    return parsed.length >= 2 ? parsed : [7, 10, 8, 8, 7];
+      .filter((n) => Number.isFinite(n));
+    return parsed.length >= 2
+      ? { baseSample: parsed, isSampleInvalid: false }
+      : { baseSample: [7, 10, 8, 8, 7], isSampleInvalid: true };
   }, [rawInput]);
 
   const sampleMean = baseSample.reduce((a, b) => a + b, 0) / baseSample.length;
@@ -393,6 +395,11 @@ export function StatisticalBootstrapSimulator() {
               <div className="text-[11px] text-slate-400 mt-1">
                 N = {baseSample.length} elementos | Média original x̄ = <span className="text-amber-300 font-mono">{sampleMean.toFixed(3)}</span>
               </div>
+              {isSampleInvalid && (
+                <p className="text-[11px] text-rose-400 mt-1">
+                  Informe pelo menos 2 números válidos separados por vírgula (usando [7, 10, 8, 8, 7] como fallback).
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-6">
