@@ -56,20 +56,26 @@ export default function VectorFoundationsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <div className="text-xs font-mono text-blue-400 font-semibold">X ∈ ℝ^(N × D)</div>
+            <div className="text-xs text-blue-400 font-semibold">
+              <MathView math="X \in \mathbb{R}^{N \times D}" />
+            </div>
             <p className="text-xs text-slate-300 mt-1">
               Matriz de dados: cada <strong>linha i</strong> representa um objeto (ex.: apartamento) e cada{' '}
               <strong>coluna j</strong> representa um atributo (ex.: área, quartos).
             </p>
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <div className="text-xs font-mono text-emerald-400 font-semibold">w ∈ ℝ^(D × 1)</div>
+            <div className="text-xs text-emerald-400 font-semibold">
+              <MathView math="w \in \mathbb{R}^{D \times 1}" />
+            </div>
             <p className="text-xs text-slate-300 mt-1">
               Vetor coluna de parâmetros/pesos aprendidos pelo modelo para ponderar cada atributo.
             </p>
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <div className="text-xs font-mono text-amber-400 font-semibold">Ŷ ∈ ℝ^(N × 1)</div>
+            <div className="text-xs text-amber-400 font-semibold">
+              <MathView math="\hat{Y} \in \mathbb{R}^{N \times 1}" />
+            </div>
             <p className="text-xs text-slate-300 mt-1">
               Vetor coluna de previsões geradas para todos os <MathView math="N" /> objetos simultaneamente.
             </p>

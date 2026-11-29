@@ -171,18 +171,26 @@ export default function NonLinearModelsPage() {
             Em <strong>17 lançamentos</strong> com <strong>13 caras (y=1)</strong> e <strong>4 coroas (y=0)</strong>,
             qual parâmetro <MathView math="\lambda" /> melhor explica os dados?
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="bg-slate-950 rounded-lg p-3 border border-slate-800">
-              <div className="text-slate-400">Hipótese λ = 0.25</div>
-              <div className="text-rose-400 mt-1">0.25¹³ · 0.75⁴ ≈ 4.71 × 10⁻⁹</div>
+              <div className="text-slate-400">Hipótese <MathView math="\lambda = 0{,}25" /></div>
+              <div className="text-rose-400 mt-1">
+                <MathView math="0{,}25^{13} \cdot 0{,}75^{4} \approx 4{,}71 \times 10^{-9}" />
+              </div>
             </div>
             <div className="bg-slate-950 rounded-lg p-3 border border-slate-800">
-              <div className="text-slate-400">Hipótese λ = 0.50</div>
-              <div className="text-amber-300 mt-1">0.50¹³ · 0.50⁴ ≈ 7.63 × 10⁻⁶</div>
+              <div className="text-slate-400">Hipótese <MathView math="\lambda = 0{,}50" /></div>
+              <div className="text-amber-300 mt-1">
+                <MathView math="0{,}50^{13} \cdot 0{,}50^{4} \approx 7{,}63 \times 10^{-6}" />
+              </div>
             </div>
             <div className="bg-slate-950 rounded-lg p-3 border border-emerald-500/50">
-              <div className="text-emerald-300 font-bold">Hipótese λ = 0.75 (Máxima!)</div>
-              <div className="text-emerald-400 mt-1">0.75¹³ · 0.25⁴ ≈ 9.28 × 10⁻⁵</div>
+              <div className="text-emerald-300 font-bold">
+                Hipótese <MathView math="\lambda = 0{,}75" /> (Máxima!)
+              </div>
+              <div className="text-emerald-400 mt-1">
+                <MathView math="0{,}75^{13} \cdot 0{,}25^{4} \approx 9{,}28 \times 10^{-5}" />
+              </div>
             </div>
           </div>
         </div>
