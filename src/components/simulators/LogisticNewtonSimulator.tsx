@@ -118,6 +118,33 @@ export function LogisticNewtonSimulator() {
   const isConverged = currentEval.gradNorm < 1e-3;
   const oddsRatioW1 = Math.exp(current.w1);
 
+  const raceSummary = useMemo(() => {
+    const runUntilConverged = (algo: 'newton' | 'gd') => {
+      let w0 = 0;
+      let w1 = 0;
+      let steps = 0;
+      for (let t = 0; t < 100; t++) {
+        const ev = evaluateModel(w0, w1);
+        if (ev.gradNorm < 1e-3) break;
+        steps++;
+        if (algo === 'gd') {
+          w0 -= 0.45 * ev.g0;
+          w1 -= 0.45 * ev.g1;
+        } else {
+          const [[h00, h01], [, h11]] = ev.hessian;
+          const det = h00 * h11 - h01 * h01;
+          w0 -= (h11 * ev.g0 - h01 * ev.g1) / det;
+          w1 -= (h00 * ev.g1 - h01 * ev.g0) / det;
+        }
+      }
+      return steps;
+    };
+    return {
+      newtonSteps: runUntilConverged('newton'),
+      gdSteps: runUntilConverged('gd'),
+    };
+  }, []);
+
   // SVG Sigmoid Curve bounds
   const svgW = 480;
   const svgH = 260;
@@ -279,10 +306,27 @@ export function LogisticNewtonSimulator() {
                   fill={pt.y === 1 ? '#10b981' : '#f59e0b'}
                   stroke="#0f172a"
                   strokeWidth="1.5"
-                />
+                >
+                  <title>
+                    {pt.label} | x={pt.x}, y={pt.y}, p̂={current.probabilities[i].toFixed(3)}
+                  </title>
+                </circle>
               </g>
             ))}
           </svg>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Risco alto (y=1)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> Saudável (y=0)
+              </span>
+            </div>
+            <span className="font-mono text-[10px] text-slate-400">
+              Benchmark (‖∇E‖ &lt; 10⁻³): Newton = <strong className="text-purple-300">{raceSummary.newtonSteps} passos</strong> vs. GD = <strong className="text-blue-300">{raceSummary.gdSteps} passos</strong>
+            </span>
+          </div>
         </div>
 
         <div className="lg:col-span-5 space-y-4">
