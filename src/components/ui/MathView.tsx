@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
@@ -10,22 +8,32 @@ interface MathViewProps {
   className?: string;
 }
 
+/** Renderiza expressões LaTeX via KaTeX de forma síncrona em SSR e Client Components. */
 export function MathView({ math, block = false, className = '' }: MathViewProps) {
-  const containerRef = useRef<HTMLSpanElement>(null);
+  let html = '';
+  try {
+    html = katex.renderToString(math, {
+      displayMode: block,
+      throwOnError: false,
+      strict: false,
+    });
+  } catch {
+    html = math;
+  }
 
-  useEffect(() => {
-    if (containerRef.current) {
-      try {
-        katex.render(math, containerRef.current, {
-          displayMode: block,
-          throwOnError: false,
-        });
-      } catch (err) {
-        console.error('KaTeX error:', err);
-      }
-    }
-  }, [math, block]);
+  if (block) {
+    return (
+      <div
+        className={`overflow-x-auto py-1 text-slate-100 ${className}`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
 
-  return <span ref={containerRef} className={`font-serif ${className}`} />;
+  return (
+    <span
+      className={`inline-block align-middle ${className}`}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
-
