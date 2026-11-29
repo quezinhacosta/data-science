@@ -3,30 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { BarChart2, Shuffle, Play, RotateCcw, Sparkles } from 'lucide-react';
 import type { BootstrapResult } from '@/types';
-
-/** Aproximação numérica de erf(x) (Abramowitz & Stegun) para CDF Normal exata. */
-function erfApprox(x: number): number {
-  const sign = x >= 0 ? 1 : -1;
-  const ax = Math.abs(x);
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-  const p = 0.3275911;
-  const t = 1.0 / (1.0 + p * ax);
-  const y = 1.0 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
-  return sign * y;
-}
-
-function normalCdf(x: number, mu: number, sigma: number): number {
-  return 0.5 * (1 + erfApprox((x - mu) / (sigma * Math.SQRT2)));
-}
-
-function normalPdf(x: number, mu: number, sigma: number): number {
-  const z = (x - mu) / sigma;
-  return (1 / (Math.sqrt(2 * Math.PI) * sigma)) * Math.exp(-0.5 * z * z);
-}
+import { normalCdf, normalPdf, runBootstrapResampling } from '@/lib/math';
 
 const CONFIDENCE_LEVELS = [
   { label: '90% (z = 1.645)', alpha: 0.1, z: 1.6449 },
@@ -128,36 +105,9 @@ export function StatisticalBootstrapSimulator() {
   };
 
   const runFullBootstrap = () => {
-    const n = baseSample.length;
-    const samples: number[][] = [];
-    const means: number[] = [];
-
-    for (let b = 0; b < numB; b++) {
-      const draw: number[] = [];
-      let sum = 0;
-      for (let i = 0; i < n; i++) {
-        const val = baseSample[Math.floor(Math.random() * n)];
-        draw.push(val);
-        sum += val;
-      }
-      if (b < 5) samples.push(draw);
-      means.push(sum / n);
-    }
-
-    const meanOfMeans = means.reduce((a, b) => a + b, 0) / numB;
-    const variance = means.reduce((a, m) => a + (m - meanOfMeans) ** 2, 0) / numB;
-    const stdError = Math.sqrt(variance);
-    const z95 = 1.96;
-
-    setLastSingleDraw({ sample: samples[0], mean: means[0] });
-    setBootResult({
-      samples,
-      means,
-      meanOfMeans,
-      stdError,
-      ciLower: meanOfMeans - z95 * stdError,
-      ciUpper: meanOfMeans + z95 * stdError,
-    });
+    const result = runBootstrapResampling(baseSample, numB);
+    setLastSingleDraw({ sample: result.samples[0], mean: result.means[0] });
+    setBootResult(result);
   };
 
   // Histogram bins for Bootstrap means

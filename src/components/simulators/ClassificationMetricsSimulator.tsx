@@ -2,7 +2,11 @@
 
 import React, { useState, useMemo } from 'react';
 import { Target, Sliders, Sparkles } from 'lucide-react';
-import type { ClassificationSample, ClassificationMetrics, RocPoint } from '@/types';
+import type { ClassificationSample, RocPoint } from '@/types';
+import {
+  computeClassificationMetrics as computeMetrics,
+  computeExactRoc,
+} from '@/lib/math';
 
 const DATASETS: Record<string, { label: string; defaultL: number; samples: ClassificationSample[] }> = {
   caderno: {
@@ -50,31 +54,6 @@ const DATASETS: Record<string, { label: string; defaultL: number; samples: Class
   },
 };
 
-function computeMetrics(samples: ClassificationSample[], threshold: number): ClassificationMetrics {
-  let tp = 0;
-  let tn = 0;
-  let fp = 0;
-  let fn = 0;
-
-  for (const s of samples) {
-    const pred = s.yProb >= threshold ? 1 : 0;
-    if (s.yTrue === 1 && pred === 1) tp++;
-    else if (s.yTrue === 0 && pred === 0) tn++;
-    else if (s.yTrue === 0 && pred === 1) fp++;
-    else fn++;
-  }
-
-  const total = tp + tn + fp + fn;
-  const accuracy = total > 0 ? (tp + tn) / total : 0;
-  const tpr = tp + fn > 0 ? tp / (tp + fn) : 0;
-  const ppv = tp + fp > 0 ? tp / (tp + fp) : 0;
-  const tnr = tn + fp > 0 ? tn / (tn + fp) : 0;
-  const fpr = 1 - tnr;
-  const f1 = tpr + ppv > 0 ? (2 * tpr * ppv) / (tpr + ppv) : 0;
-
-  return { threshold, tp, tn, fp, fn, accuracy, tpr, ppv, tnr, fpr, f1 };
-}
-
 export function ClassificationMetricsSimulator() {
   const [datasetKey, setDatasetKey] = useState<string>('caderno');
   const [threshold, setThreshold] = useState<number>(0.6);
@@ -101,21 +80,7 @@ export function ClassificationMetricsSimulator() {
   }, [samples]);
 
   // Exact ROC & PR points across all unique probabilities to compute accurate AUC
-  const exactRoc = useMemo(() => {
-    const uniq = Array.from(new Set(samples.map((s) => s.yProb))).sort((a, b) => b - a);
-    const thresholds = [1.01, ...uniq, 0.0];
-    const pts = thresholds.map((th) => {
-      const m = computeMetrics(samples, th);
-      return { fpr: m.fpr, tpr: m.tpr, tnr: m.tnr, ppv: m.ppv };
-    });
-    let auc = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const dx = pts[i].fpr - pts[i - 1].fpr;
-      const avgY = (pts[i].tpr + pts[i - 1].tpr) / 2;
-      auc += dx * avgY;
-    }
-    return { pts, auc };
-  }, [samples]);
+  const exactRoc = useMemo(() => computeExactRoc(samples), [samples]);
 
   const svgW = 360;
   const svgH = 260;

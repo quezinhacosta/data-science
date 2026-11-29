@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Layers, Grid, RotateCcw, StepForward, CheckCircle2 } from 'lucide-react';
 import { MathView } from '../ui/MathView';
+import { solveTwoPointLinearSystem } from '@/lib/math';
 
 export function VectorProjectionSimulator() {
   const [activeTab, setActiveTab] = useState<'projection' | 'gauss'>('projection');
@@ -101,19 +102,23 @@ export function VectorProjectionSimulator() {
         rhs: [apto1Price, (apto2Price - apto1Price) / d],
       };
     }
-    const w1Sol = (apto2Price - apto1Price) / d;
-    const w0Sol = apto1Price - s1 * w1Sol;
+    const solved = solveTwoPointLinearSystem(s1, apto1Price, s2, apto2Price);
+    if (!solved) {
+      return {
+        label: 'Matriz singular!',
+        left: [[1, s1], [1, s2]],
+        right: [[1, 0], [0, 1]],
+        rhs: [apto1Price, apto2Price],
+      };
+    }
     return {
       label: `Passo 3: L₁ ← L₁ - ${s1}·L₂ (gera [I | X⁻¹ | w*])`,
       left: [
         [1, 0],
         [0, 1],
       ],
-      right: [
-        [1 + s1 / d, -s1 / d],
-        [-1 / d, 1 / d],
-      ],
-      rhs: [w0Sol, w1Sol],
+      right: solved.inverse,
+      rhs: solved.weights,
     };
   };
 

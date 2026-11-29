@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { LogisticStepRecord } from '@/types';
+import { sigmoid, evaluateLogisticModel } from '@/lib/math';
 
 const SAMPLE_DATA = [
   { x: -2.0, y: 0 as const, label: 'Paciente A (Colesterol baixo)' },
@@ -22,48 +23,8 @@ const SAMPLE_DATA = [
   { x: 2.0, y: 1 as const, label: 'Paciente F (Colesterol alto)' },
 ];
 
-function sigmoid(z: number): number {
-  if (z > 30) return 1 - 1e-12;
-  if (z < -30) return 1e-12;
-  return 1 / (1 + Math.exp(-z));
-}
-
-function evaluateModel(w0: number, w1: number) {
-  let bce = 0;
-  let g0 = 0;
-  let g1 = 0;
-  let h00 = 0;
-  let h01 = 0;
-  let h11 = 0;
-  const probabilities: number[] = [];
-
-  for (const pt of SAMPLE_DATA) {
-    const z = w0 + w1 * pt.x;
-    const p = sigmoid(z);
-    probabilities.push(p);
-    // Stable BCE: ln(1 + e^z) - y*z
-    bce += Math.log1p(Math.exp(Math.min(z, 30))) - pt.y * z;
-    const err = p - pt.y;
-    g0 += err;
-    g1 += pt.x * err;
-    const r = p * (1 - p);
-    h00 += r;
-    h01 += r * pt.x;
-    h11 += r * pt.x * pt.x;
-  }
-
-  return {
-    bce,
-    g0,
-    g1,
-    gradNorm: Math.hypot(g0, g1),
-    hessian: [
-      [h00, h01],
-      [h01, h11],
-    ],
-    probabilities,
-  };
-}
+const evaluateModel = (w0: number, w1: number) =>
+  evaluateLogisticModel(SAMPLE_DATA, w0, w1);
 
 export function LogisticNewtonSimulator() {
   const [method, setMethod] = useState<'newton' | 'gd'>('newton');
