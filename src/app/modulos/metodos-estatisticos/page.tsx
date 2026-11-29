@@ -124,6 +124,14 @@ export default function StatisticalMethodsPage() {
             />
           </div>
         </div>
+
+        <Callout type="info" title="📘 Teorema Central do Limite (TCL)">
+          Mesmo quando a variável original <MathView math="X" /> não segue uma Normal, a média amostral{' '}
+          <MathView math="\bar{X} = \frac{1}{N}\sum_{i=1}^N X_i" /> (de amostras i.i.d. com média{' '}
+          <MathView math="\mu" /> e variância finita <MathView math="\sigma^2" />) converge em distribuição para{' '}
+          <MathView math="\mathcal{N}(\mu, \sigma^2 / N)" /> conforme <MathView math="N" /> cresce — justificando o
+          uso do Z-score e de intervalos de confiança baseados na Normal!
+        </Callout>
       </section>
 
       {/* 4. Z-Score, CDF, PPF e Intervalos de Confiança */}
