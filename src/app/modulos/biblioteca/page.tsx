@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Library, ArrowRight, Compass } from 'lucide-react';
+import { FileText, Library, ArrowRight, Compass, Download, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LibraryPage() {
@@ -58,6 +58,7 @@ export default function LibraryPage() {
       description:
         'Da equação da reta ao formalismo matricial, projeção ortogonal de mínimos quadrados, Equação Normal e convergência do Gradiente Descendente.',
       file: 'docs/Manual Completo_ Modelos Lineares em Ciência de Dados.pdf',
+      filename: 'Manual Completo_ Modelos Lineares em Ciência de Dados.pdf',
       badge: 'Essencial',
     },
     {
@@ -66,6 +67,7 @@ export default function LibraryPage() {
       description:
         'Saturação física, função Sigmoide, Log-Likelihood de Bernoulli, Matriz Hessiana e otimização por Newton-Raphson vs. Gradiente.',
       file: 'docs/Manual Completo_ Modelos Não-Lineares em Ciência de Dados.pdf',
+      filename: 'Manual Completo_ Modelos Não-Lineares em Ciência de Dados.pdf',
       badge: 'Essencial',
     },
     {
@@ -75,6 +77,7 @@ export default function LibraryPage() {
       description:
         'A obra de referência mundial sobre os quatro subespaços fundamentais, projeções ortogonais e decomposição em autovalores.',
       file: 'docs/Gilbert_Strang_Linear_Algebra_and_Its_Applicatio_230928_225121.pdf',
+      filename: 'Gilbert_Strang_Linear_Algebra_and_Its_Applicatio_230928_225121.pdf',
       badge: 'Referência',
     },
     {
@@ -84,6 +87,7 @@ export default function LibraryPage() {
       description:
         'Distribuições Normal, Z-score, Teorema Central do Limite, testes de hipóteses e intervalos de confiança.',
       file: 'docs/Probalidade-e-Estatistica-para-Engenharia-e-Ciencias-Devore.pdf',
+      filename: 'Probalidade-e-Estatistica-para-Engenharia-e-Ciencias-Devore.pdf',
       badge: 'Referência',
     },
     {
@@ -93,6 +97,7 @@ export default function LibraryPage() {
       description:
         'Construção de algoritmos de Machine Learning sem depender de bibliotecas prontas como scikit-learn.',
       file: 'docs/Data Science do zero Primeiras regras com o Python (Joel Grus).pdf',
+      filename: 'Data Science do zero Primeiras regras com o Python (Joel Grus).pdf',
       badge: 'Prático',
     },
   ];
@@ -165,14 +170,36 @@ export default function LibraryPage() {
               <p className="text-xs text-slate-400 mt-2.5 leading-relaxed">{item.description}</p>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-              <span className="font-mono text-[11px] text-slate-500 truncate max-w-[260px]">
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 truncate max-w-[220px]">
                 {item.file}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-blue-400 font-medium">
-                <FileText className="w-3.5 h-3.5" />
-                <span>Indexado</span>
-              </span>
+              {item.filename ? (
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/docs/${encodeURIComponent(item.filename)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 font-medium transition"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    <span>Abrir PDF</span>
+                  </a>
+                  <a
+                    href={`/api/docs/${encodeURIComponent(item.filename)}?download=1`}
+                    download={item.filename}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Baixar</span>
+                  </a>
+                </div>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Mapeado acima</span>
+                </span>
+              )}
             </div>
           </div>
         ))}
