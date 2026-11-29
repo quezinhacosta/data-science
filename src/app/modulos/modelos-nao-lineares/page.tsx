@@ -1,6 +1,7 @@
 import React from 'react';
 import { Callout } from '@/components/ui/Callout';
 import { MathView } from '@/components/ui/MathView';
+import { LogisticNewtonSimulator } from '@/components/simulators/LogisticNewtonSimulator';
 import { Code2, ArrowRight, Zap, Coins, Scale } from 'lucide-react';
 import Link from 'next/link';
 
@@ -218,67 +219,112 @@ export default function NonLinearModelsPage() {
         </div>
       </section>
 
-      {/* 6. A Matriz Hessiana & Newton-Raphson */}
+      {/* 6. Série de Taylor, Matriz Hessiana & Método de Newton */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
-          <span>6. A Matriz Hessiana & Método de Newton-Raphson (2ª Ordem)</span>
+          <span>6. Série de Taylor de 2ª Ordem, Hessiana & Método de Newton</span>
         </h2>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
-          <MathView block math="H(w) = \nabla^2 E(w) = X^T R X, \qquad R = \mathrm{diag}\,[p_i(1 - p_i)]" />
+        <p className="text-sm text-slate-300 leading-relaxed">
+          Diferente da regressão linear, <MathView math="\nabla E(w) = 0" /> não tem solução analítica fechada na
+          regressão logística. Além do vetor gradiente (<MathView math="D \times 1" />), calculamos a{' '}
+          <strong>Matriz Hessiana</strong> (<MathView math="D \times D" />) para medir a curvatura local:
+        </p>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 text-center space-y-2">
+          <MathView
+            block
+            math="H(w) = \frac{d^2 E(w)}{dw\,dw^T} = \sum_{i=1}^{N} p_i(1 - p_i)\, x_i x_i^T = X^T R X"
+          />
+          <p className="text-xs text-slate-400">
+            Onde <MathView math="R" /> (chamada de <MathView math="P" /> matricial em algumas notas) é diagonal{' '}
+            <MathView math="N \times N" /> com <MathView math="R_{ii} = p_i(1 - p_i)" />.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-purple-500/30 bg-purple-950/20 p-5 space-y-3">
+          <h4 className="text-sm font-bold text-purple-300">
+            Dedução via Série de Taylor de 2ª Ordem
+          </h4>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Aproximamos <MathView math="E(w)" /> ao redor do ponto atual <MathView math="w^{[t]}" /> por uma
+            parábola quadrática multivariada e igualamos sua derivada a zero para achar o vértice:
+          </p>
+          <div className="bg-slate-950 rounded-xl p-4 border border-slate-800 text-center space-y-2">
+            <MathView
+              block
+              math="\hat{E}(w) \approx E(w^{[t]}) + (w - w^{[t]})^T \nabla E(w^{[t]}) + \frac{1}{2}(w - w^{[t]})^T H(w^{[t]})(w - w^{[t]})"
+            />
+            <MathView
+              block
+              math="\nabla E(w^{[t]}) + H(w^{[t]})(w^{[t+1]} - w^{[t]}) = 0 \implies w^{[t+1]} = w^{[t]} - \lambda [H(w^{[t]})]^{-1}\nabla E(w^{[t]})"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
-            <h4 className="text-sm font-semibold text-blue-400">Gradiente Descendente (1ª Ordem)</h4>
-            <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-center">
-              <MathView math="w^{[t+1]} = w^{[t]} - \lambda \nabla E(w^{[t]})" />
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Usa apenas a inclinação local, exigindo dezenas ou centenas de passos.
+          <div className="rounded-xl border border-blue-500/30 bg-blue-950/20 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-blue-300">Newton no Modelo Linear (Pág. 19)</h4>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Como <MathView math="H = \frac{2}{N}X^T X" /> é <strong>constante</strong> (não depende de{' '}
+              <MathView math="w" />), usando <MathView math="\lambda = 1" /> o Método de Newton converge em{' '}
+              <strong>apenas 1 iteração</strong>, devolvendo exatamente a Equação Normal{' '}
+              <MathView math="\hat{w} = (X^TX)^{-1}X^TY" />!
             </p>
           </div>
 
           <div className="rounded-xl border border-purple-500/30 bg-purple-950/20 p-4 space-y-2">
-            <h4 className="text-sm font-semibold text-purple-400">Método de Newton-Raphson (2ª Ordem)</h4>
-            <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-center">
-              <MathView math="w^{[t+1]} = w^{[t]} - \lambda [H(w^{[t]})]^{-1} \nabla E(w^{[t]})" />
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Ajusta o salto pela curvatura local da Hessiana, convergindo em poucos passos exatos.
+            <h4 className="text-sm font-semibold text-purple-300">Newton na Regressão Logística</h4>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Como <MathView math="H(w^{[t]}) = X^T R^{[t]} X" /> depende de <MathView math="p_i^{[t]}" />, a
+              curvatura muda a cada passo: executa múltiplas iterações{' '}
+              <MathView math="w^{[t+1]} = w^{[t]} - \lambda(X^T R^{[t]} X)^{-1} X^T(p^{[t]}-y)" />, convergindo
+              em cerca de 5 passos!
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Simulador Interativo */}
+      <section className="space-y-4">
+        <LogisticNewtonSimulator />
       </section>
 
       {/* 7. Implementação em Python Puro */}
       <section className="space-y-4 pt-4">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
           <Code2 className="w-6 h-6 text-purple-400" />
-          <span>7. Classificador Logístico em Python Puro (Exemplo Médico)</span>
+          <span>7. Gradiente vs. Newton-Raphson em Python Puro</span>
         </h2>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
           <pre>{`import math
 
-# Amostras de pacientes do manual: [viés=1, colesterol]
+# Amostras de pacientes: [viés=1, colesterol]
 X = [[1.0, 2.0], [1.0, -1.0]]
 y = [1.0, 0.0]  # 1 = Risco cardíaco alto, 0 = Saudável
 
 def sigmoid(z):
     return 1.0 / (1.0 + math.exp(-z))
 
+# Exemplo com Método de Newton-Raphson (2x2 com regularização mínima)
 w = [0.0, 0.0]
-learning_rate = 0.5
-
+lam = 1.0
 for step in range(1, 6):
     p = [sigmoid(w[0] * xi[0] + w[1] * xi[1]) for xi in X]
-    errors = [pi - yi for pi, yi in zip(p, y)]
-    grad_w0 = sum(xi[0] * err for xi, err in zip(X, errors))
-    grad_w1 = sum(xi[1] * err for xi, err in zip(X, errors))
-    w[0] -= learning_rate * grad_w0
-    w[1] -= learning_rate * grad_w1
-    print(f"Passo {step:02d} | w0: {w[0]:.4f} | w1: {w[1]:.4f} | p: {[round(v, 3) for v in p]}")`}</pre>
+    g0 = sum(xi[0] * (pi - yi) for xi, pi, yi in zip(X, p, y))
+    g1 = sum(xi[1] * (pi - yi) for xi, pi, yi in zip(X, p, y))
+
+    # Hessiana H = X^T R X (+ 1e-4*I para estabilidade numérica)
+    r = [pi * (1.0 - pi) for pi in p]
+    h00 = sum(ri * xi[0] * xi[0] for ri, xi in zip(r, X)) + 1e-4
+    h01 = sum(ri * xi[0] * xi[1] for ri, xi in zip(r, X))
+    h11 = sum(ri * xi[1] * xi[1] for ri, xi in zip(r, X)) + 1e-4
+
+    det = h00 * h11 - h01 * h01
+    w[0] -= lam * (h11 * g0 - h01 * g1) / det
+    w[1] -= lam * (h00 * g1 - h01 * g0) / det
+    print(f"Newton Passo {step} | w0={w[0]:.4f} | w1={w[1]:.4f} | p={[round(v, 3) for v in p]}")`}</pre>
         </div>
       </section>
 
@@ -291,10 +337,10 @@ for step in range(1, 6):
           ← Módulo 3: Métodos Estatísticos & Bootstrap
         </Link>
         <Link
-          href="/modulos/biblioteca"
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 transition"
+          href="/modulos/avaliacao-classificacao"
+          className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-cyan-600/20 hover:bg-cyan-500 transition"
         >
-          <span>Ir para Biblioteca & PDFs</span>
+          <span>Avançar para Módulo 5: Avaliação & Curva ROC</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
