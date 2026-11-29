@@ -297,34 +297,62 @@ export default function NonLinearModelsPage() {
           <span>7. Gradiente vs. Newton-Raphson em Python Puro</span>
         </h2>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
-          <pre>{`import math
+        <Callout type="trap" title="⚠️ Por que regularizar dados linearmente separáveis?">
+          Quando as duas classes são perfeitamente separáveis (como nos 2 pacientes abaixo), a máxima
+          verossimilhança pura empurra <MathView math="\|w\| \to \infty" /> para atingir{' '}
+          <MathView math="p \to 1" /> e <MathView math="p \to 0" /> exatos. Somar uma pequena penalidade L2 (
+          <MathView math="\alpha I" /> na Hessiana e <MathView math="\alpha w" /> no gradiente) mantém a
+          solução finita e a Hessiana sempre invertível!
+        </Callout>
 
-# Amostras de pacientes: [viés=1, colesterol]
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
+            <div className="text-blue-400 font-sans font-semibold mb-2">
+              1ª Ordem: Gradiente Descendente
+            </div>
+            <pre>{`import math
+
 X = [[1.0, 2.0], [1.0, -1.0]]
-y = [1.0, 0.0]  # 1 = Risco cardíaco alto, 0 = Saudável
+y = [1.0, 0.0]
 
 def sigmoid(z):
     return 1.0 / (1.0 + math.exp(-z))
 
-# Exemplo com Método de Newton-Raphson (2x2 com regularização mínima)
 w = [0.0, 0.0]
-lam = 1.0
+lam = 0.5
 for step in range(1, 6):
     p = [sigmoid(w[0] * xi[0] + w[1] * xi[1]) for xi in X]
     g0 = sum(xi[0] * (pi - yi) for xi, pi, yi in zip(X, p, y))
     g1 = sum(xi[1] * (pi - yi) for xi, pi, yi in zip(X, p, y))
+    w[0] -= lam * g0
+    w[1] -= lam * g1
+    print(f"GD {step} | w={[round(v, 3) for v in w]} | p={[round(v, 3) for v in p]}")`}</pre>
+          </div>
 
-    # Hessiana H = X^T R X (+ 1e-4*I para estabilidade numérica)
+          <div className="rounded-xl border border-purple-500/30 bg-slate-900/90 p-5 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
+            <div className="text-purple-400 font-sans font-semibold mb-2">
+              2ª Ordem: Newton-Raphson (com L2 α = 0.01)
+            </div>
+            <pre>{`import math
+
+X = [[1.0, 2.0], [1.0, -1.0]]
+y = [1.0, 0.0]
+sigmoid = lambda z: 1.0 / (1.0 + math.exp(-z))
+
+w, lam, alpha = [0.0, 0.0], 1.0, 0.01
+for step in range(1, 6):
+    p = [sigmoid(w[0] * xi[0] + w[1] * xi[1]) for xi in X]
+    g0 = sum(xi[0] * (pi - yi) for xi, pi, yi in zip(X, p, y)) + alpha * w[0]
+    g1 = sum(xi[1] * (pi - yi) for xi, pi, yi in zip(X, p, y)) + alpha * w[1]
     r = [pi * (1.0 - pi) for pi in p]
-    h00 = sum(ri * xi[0] * xi[0] for ri, xi in zip(r, X)) + 1e-4
+    h00 = sum(ri * xi[0] * xi[0] for ri, xi in zip(r, X)) + alpha
     h01 = sum(ri * xi[0] * xi[1] for ri, xi in zip(r, X))
-    h11 = sum(ri * xi[1] * xi[1] for ri, xi in zip(r, X)) + 1e-4
-
+    h11 = sum(ri * xi[1] * xi[1] for ri, xi in zip(r, X)) + alpha
     det = h00 * h11 - h01 * h01
     w[0] -= lam * (h11 * g0 - h01 * g1) / det
     w[1] -= lam * (h00 * g1 - h01 * g0) / det
-    print(f"Newton Passo {step} | w0={w[0]:.4f} | w1={w[1]:.4f} | p={[round(v, 3) for v in p]}")`}</pre>
+    print(f"Newton {step} | w={[round(v, 3) for v in w]} | p={[round(v, 3) for v in p]}")`}</pre>
+          </div>
         </div>
       </section>
 
