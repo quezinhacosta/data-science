@@ -14,6 +14,7 @@ import {
   Compass,
   GraduationCap,
   Target,
+  X,
 } from 'lucide-react';
 
 export const navigationModules = [
@@ -76,7 +77,12 @@ export const navigationModules = [
   },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -89,10 +95,22 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="w-72 shrink-0 border-r border-slate-800 bg-slate-950/90 backdrop-blur-xl flex flex-col h-screen sticky top-0 z-40 select-none">
-      {/* Brand Header */}
-      <div className="p-5 border-b border-slate-800/80">
-        <Link href="/" className="flex items-center gap-3">
+    <>
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 shrink-0 border-r border-slate-800 bg-slate-950/95 backdrop-blur-xl flex flex-col h-screen md:sticky md:top-0 md:z-40 select-none transition-transform duration-200 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        {/* Brand Header */}
+        <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+          <Link href="/" onClick={onClose} className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 p-0.5 shadow-lg shadow-blue-500/20">
             <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
               <GraduationCap className="w-5 h-5 text-blue-400" />
@@ -110,6 +128,16 @@ export function Sidebar() {
             </div>
           </div>
         </Link>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar menu"
+            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Quick Search */}
@@ -139,6 +167,7 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
               className={`group flex items-start gap-3 rounded-xl px-3 py-2.5 transition text-xs ${
                 isActive
                   ? 'bg-blue-600/15 border border-blue-500/40 text-blue-300 font-semibold shadow-sm'
@@ -194,5 +223,6 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }
