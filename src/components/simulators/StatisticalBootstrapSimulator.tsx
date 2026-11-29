@@ -187,7 +187,7 @@ export function StatisticalBootstrapSimulator() {
               </span>
             </div>
 
-            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+            <svg viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="Curva da distribuição Normal e intervalos de confiança" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
               {/* Population CI shaded area */}
               <polygon points={ciPolygonPoints} fill="#10b981" opacity="0.18" />
               {/* Sample mean CI shaded area (depends on N) */}
@@ -287,6 +287,7 @@ export function StatisticalBootstrapSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Média populacional mu"
                   min="-2"
                   max="15"
                   step="0.5"
@@ -303,6 +304,7 @@ export function StatisticalBootstrapSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Desvio padrão populacional sigma"
                   min="0.5"
                   max="5"
                   step="0.1"
@@ -319,6 +321,7 @@ export function StatisticalBootstrapSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Valor observado x"
                   min={mu - 3.5 * sigma}
                   max={mu + 3.5 * sigma}
                   step="0.1"
@@ -335,6 +338,7 @@ export function StatisticalBootstrapSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Tamanho da amostra N"
                   min="1"
                   max="100"
                   step="1"

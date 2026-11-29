@@ -138,6 +138,7 @@ export function ClassificationMetricsSimulator() {
         </div>
         <input
           type="range"
+          aria-label="Limiar de corte L do classificador"
           min="0"
           max="1"
           step="0.05"
@@ -308,7 +309,7 @@ export function ClassificationMetricsSimulator() {
             </div>
           </div>
 
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="Gráfico da curva ROC ou Precision-Recall" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
             <line x1={pad} y1={svgH - pad} x2={svgW - pad} y2={svgH - pad} stroke="#334155" strokeWidth="1.5" />
             <line x1={pad} y1={pad} x2={pad} y2={svgH - pad} stroke="#334155" strokeWidth="1.5" />
 

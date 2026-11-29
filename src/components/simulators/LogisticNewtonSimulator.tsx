@@ -221,6 +221,7 @@ export function LogisticNewtonSimulator() {
           </div>
           <input
             type="range"
+            aria-label="Tamanho do passo lambda na regressão logística"
             min="0.1"
             max={method === 'newton' ? '1.0' : '1.4'}
             step="0.05"
@@ -275,7 +276,7 @@ export function LogisticNewtonSimulator() {
             )}
           </div>
 
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="Curva sigmoide ajustada às amostras de pacientes" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
             <line x1={pad} y1={mapY(0)} x2={svgW - pad} y2={mapY(0)} stroke="#334155" strokeWidth="1" />
             <line x1={pad} y1={mapY(1)} x2={svgW - pad} y2={mapY(1)} stroke="#334155" strokeWidth="1" strokeDasharray="3 3" />
             <line x1={pad} y1={mapY(0.5)} x2={svgW - pad} y2={mapY(0.5)} stroke="#475569" strokeWidth="1" strokeDasharray="4 4" />

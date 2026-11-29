@@ -531,6 +531,7 @@ export function GradientDescentSimulator() {
               </div>
               <input
                 type="range"
+                aria-label="Taxa de aprendizado no modo 1D"
                 min="0.01"
                 max="0.25"
                 step="0.01"
@@ -555,6 +556,7 @@ export function GradientDescentSimulator() {
               </div>
               <input
                 type="range"
+                aria-label="Posição inicial do peso w1"
                 min="-0.1"
                 max="3.0"
                 step="0.1"
@@ -614,7 +616,7 @@ export function GradientDescentSimulator() {
               </div>
 
               <div className="relative w-full overflow-hidden flex items-center justify-center">
-                <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-auto max-h-[300px]">
+                <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} role="img" aria-label="Curva parabólica do custo MSE E(w1)" className="w-full h-auto max-h-[300px]">
                   <defs>
                     <marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
                       <path d="M0,0 L6,3 L0,6 Z" fill="#ef4444" />
@@ -715,7 +717,7 @@ export function GradientDescentSimulator() {
               </div>
 
               <div className="relative w-full h-[220px] bg-slate-950/70 rounded-lg border border-slate-800/80 p-3 flex items-center justify-center">
-                <svg viewBox="0 0 300 200" className="w-full h-full">
+                <svg viewBox="0 0 300 200" role="img" aria-label="Ajuste da reta linear aos pontos de apartamentos" className="w-full h-full">
                   <line x1="30" y1="170" x2="280" y2="170" stroke="#334155" strokeWidth="1" />
                   <line x1="30" y1="20" x2="30" y2="170" stroke="#334155" strokeWidth="1" />
                   <text x="280" y="185" fill="#64748b" fontSize="9" textAnchor="end">Área (x)</text>
@@ -896,6 +898,7 @@ export function GradientDescentSimulator() {
               </div>
               <input
                 type="range"
+                aria-label="Taxa de aprendizado no modo 2D"
                 min={normMode === 'raw' ? 0.001 : 0.02}
                 max={normMode === 'raw' ? 0.025 : 0.6}
                 step={normMode === 'raw' ? 0.001 : 0.01}
@@ -912,6 +915,7 @@ export function GradientDescentSimulator() {
               </div>
               <input
                 type="range"
+                aria-label="Penalidade L2 Ridge"
                 min="0"
                 max="2"
                 step="0.1"
@@ -964,7 +968,7 @@ export function GradientDescentSimulator() {
                   Alvo: ({opt2D.w0Star.toFixed(2)}, {opt2D.w1Star.toFixed(2)}) • Cond = {opt2D.condNumber.toFixed(2)}
                 </span>
               </div>
-              <svg viewBox={`0 0 ${cW} ${cH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+              <svg viewBox={`0 0 ${cW} ${cH}`} role="img" aria-label="Curvas de nível 2D da função de custo MSE" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
                 <defs>
                   <clipPath id="gd-2d-clip">
                     <rect x={cPad} y={cPad} width={cW - 2 * cPad} height={cH - 2 * cPad} />

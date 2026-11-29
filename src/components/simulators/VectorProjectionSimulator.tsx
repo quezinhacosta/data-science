@@ -196,7 +196,7 @@ export function VectorProjectionSimulator() {
               </span>
             </div>
 
-            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800/80">
+            <svg viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="Gráfico vetorial da projeção ortogonal de y em Col(X)" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800/80">
               <defs>
                 <clipPath id="proj-clip">
                   <rect x={16} y={14} width={svgW - 32} height={svgH - 28} />
@@ -271,6 +271,7 @@ export function VectorProjectionSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Inclinação do vetor base x2"
                   min="0.2"
                   max="3.5"
                   step="0.1"
@@ -287,6 +288,7 @@ export function VectorProjectionSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Coordenada alvo y1"
                   min="0.5"
                   max="4.2"
                   step="0.1"
@@ -303,6 +305,7 @@ export function VectorProjectionSimulator() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Coordenada alvo y2"
                   min="0.2"
                   max="4.2"
                   step="0.1"

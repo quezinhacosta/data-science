@@ -159,6 +159,7 @@ export function OverfittingRegularizationSimulator() {
           </div>
           <input
             type="range"
+            aria-label="Regularização L2 alpha"
             min="0"
             max="3"
             step="0.1"
@@ -171,7 +172,7 @@ export function OverfittingRegularizationSimulator() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-8 bg-slate-900/90 rounded-xl border border-slate-800 p-4">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="Curva polinomial ajustada nos dados de treino e validação" className="w-full h-auto bg-slate-950/70 rounded-lg border border-slate-800">
             <defs>
               <clipPath id="overfit-clip">
                 <rect x={pad} y={pad / 2} width={svgW - 2 * pad} height={svgH - 1.5 * pad} />
