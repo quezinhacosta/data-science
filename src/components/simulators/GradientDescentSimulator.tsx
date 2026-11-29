@@ -198,6 +198,7 @@ export function GradientDescentSimulator() {
   const [l2Alpha, setL2Alpha] = useState<number>(0);
   const [path2D, setPath2D] = useState<Linear2DStep[]>([]);
   const [isPlaying2D, setIsPlaying2D] = useState<boolean>(false);
+  const [diverged2D, setDiverged2D] = useState<boolean>(false);
 
   const transformed2D = useMemo(() => {
     const xs = rawDataset2D.map((d) => d.x);
@@ -270,6 +271,7 @@ export function GradientDescentSimulator() {
 
   const reset2D = (modeOverride?: NormalizationMode) => {
     setIsPlaying2D(false);
+    setDiverged2D(false);
     const activeMode = modeOverride ?? normMode;
     const initW0 = activeMode === 'zscore' ? 4.0 : 0.0;
     const initW1 = activeMode === 'raw' ? 2.6 : 0.0;
@@ -308,6 +310,7 @@ export function GradientDescentSimulator() {
 
     if (!isFinite(nextW0) || !isFinite(nextW1) || Math.abs(nextW0) > 100 || Math.abs(nextW1) > 100) {
       setIsPlaying2D(false);
+      setDiverged2D(true);
       return;
     }
 
@@ -893,9 +896,9 @@ export function GradientDescentSimulator() {
               </div>
               <input
                 type="range"
-                min="0.005"
-                max="0.6"
-                step="0.005"
+                min={normMode === 'raw' ? 0.001 : 0.02}
+                max={normMode === 'raw' ? 0.025 : 0.6}
+                step={normMode === 'raw' ? 0.001 : 0.01}
                 value={lr2D}
                 onChange={(e) => setLr2D(parseFloat(e.target.value))}
                 className="w-full accent-blue-500"
@@ -922,18 +925,26 @@ export function GradientDescentSimulator() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={step2D}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition"
+              disabled={diverged2D}
+              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40 transition"
             >
               <StepForward className="w-4 h-4" />
               Avançar 1 Passo 2D
             </button>
             <button
               onClick={() => setIsPlaying2D(!isPlaying2D)}
-              className="flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+              disabled={diverged2D}
+              className="flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-40 transition"
             >
               {isPlaying2D ? <Pause className="w-4 h-4 text-amber-400" /> : <Play className="w-4 h-4 text-emerald-400" />}
               {isPlaying2D ? 'Pausar' : 'Execução Contínua'}
             </button>
+            {diverged2D && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-300">
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                Divergiu! Reduza λ ou normalize os dados.
+              </span>
+            )}
             <button
               onClick={() => reset2D()}
               className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400 border border-slate-800 hover:text-white ml-auto"
