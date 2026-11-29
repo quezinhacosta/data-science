@@ -99,13 +99,13 @@ export function ClassificationMetricsSimulator() {
     return pts;
   }, [samples]);
 
-  // Exact ROC points across all unique probabilities to compute accurate AUC
+  // Exact ROC & PR points across all unique probabilities to compute accurate AUC
   const exactRoc = useMemo(() => {
     const uniq = Array.from(new Set(samples.map((s) => s.yProb))).sort((a, b) => b - a);
     const thresholds = [1.01, ...uniq, 0.0];
     const pts = thresholds.map((th) => {
       const m = computeMetrics(samples, th);
-      return { fpr: m.fpr, tpr: m.tpr };
+      return { fpr: m.fpr, tpr: m.tpr, tnr: m.tnr, ppv: m.ppv };
     });
     let auc = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -375,7 +375,7 @@ export function ClassificationMetricsSimulator() {
                   fill="none"
                   stroke="#a855f7"
                   strokeWidth="2.5"
-                  points={rocSweep.map((p) => `${mapX(p.tpr)},${mapY(p.ppv)}`).join(' ')}
+                  points={exactRoc.pts.map((p) => `${mapX(p.tpr)},${mapY(p.ppv)}`).join(' ')}
                 />
                 <circle
                   cx={mapX(metrics.tpr)}
