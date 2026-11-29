@@ -83,17 +83,17 @@ export function ClassificationMetricsSimulator() {
   const samples = DATASETS[datasetKey].samples;
   const metrics = useMemo(() => computeMetrics(samples, threshold), [samples, threshold]);
 
-  // Sweep thresholds from 1.0 down to 0.0 (step 0.1) + unique probabilities for exact ROC
+  // Sweep thresholds from 1.0 down to 0.0 (step 0.1)
   const rocSweep = useMemo(() => {
-    const cutoffs = [1.01, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0];
+    const cutoffs = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0];
     const pts: RocPoint[] = cutoffs.map((th) => {
       const m = computeMetrics(samples, th);
       return {
-        threshold: th > 1 ? 1.0 : th,
+        threshold: th,
         tpr: m.tpr,
         fpr: m.fpr,
         tnr: m.tnr,
-        ppv: th > 1 ? 1.0 : m.ppv,
+        ppv: m.ppv,
       };
     });
     return pts;
