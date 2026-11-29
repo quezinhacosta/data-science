@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronRight, Home, Github, BookOpen } from 'lucide-react';
+import { ChevronRight, Home, BookOpen } from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -21,8 +21,10 @@ export function Navbar() {
         return 'Módulo 3: Métodos Estatísticos';
       case 'modelos-nao-lineares':
         return 'Módulo 4: Modelos Não-Lineares';
+      case 'avaliacao-classificacao':
+        return 'Módulo 5: Avaliação & Curva ROC';
       case 'biblioteca':
-        return 'Módulo 5: Biblioteca & Acervo';
+        return 'Módulo 6: Biblioteca & Acervo';
       default:
         return seg;
     }
@@ -67,4 +69,3 @@ export function Navbar() {
     </header>
   );
 }
-
