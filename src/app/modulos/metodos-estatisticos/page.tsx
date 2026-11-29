@@ -1,7 +1,8 @@
 import React from 'react';
 import { Callout } from '@/components/ui/Callout';
 import { MathView } from '@/components/ui/MathView';
-import { BarChart2, ArrowRight, Sigma, Code2, Sparkles } from 'lucide-react';
+import { StatisticalBootstrapSimulator } from '@/components/simulators/StatisticalBootstrapSimulator';
+import { BarChart2, ArrowRight, Sigma, Code2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function StatisticalMethodsPage() {
@@ -199,13 +200,8 @@ export default function StatisticalMethodsPage() {
           </div>
         </div>
 
-        {/* Simulador placeholder note until next commit adds StatisticalBootstrapSimulator */}
-        <div className="rounded-xl border border-dashed border-amber-500/40 bg-amber-950/10 p-4 flex items-center gap-3 text-xs text-amber-200">
-          <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>
-            Simulador interativo de Distribuição Normal, Z-Score e Bootstrap será integrado logo abaixo na próxima etapa.
-          </span>
-        </div>
+        {/* Simulador Interativo */}
+        <StatisticalBootstrapSimulator />
       </section>
 
       {/* 6. Código em Python Puro */}
