@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": "/tmp/ds-test",
+    "rootDir": "."
+  },
+  "include": ["src/lib/math.ts", "src/types/index.ts", "tests/**/*.ts"]
+}
