@@ -189,3 +189,62 @@ export function solveTwoPointLinearSystem(
     weights: [w0, w1] as [number, number],
   };
 }
+
+/** Ajusta regressão polinomial com penalidade L2 (Ridge) sobre pesos w1..wd. */
+export function fitPolynomialRidge(
+  trainPts: ReadonlyArray<{ x: number; y: number }>,
+  valPts: ReadonlyArray<{ x: number; y: number }>,
+  degree: number,
+  alpha: number
+) {
+  const m = degree + 1;
+  const A: number[][] = Array.from({ length: m }, () => new Array(m).fill(0));
+  const b: number[] = new Array(m).fill(0);
+
+  for (const pt of trainPts) {
+    const phi = Array.from({ length: m }, (_, k) => pt.x ** k);
+    for (let i = 0; i < m; i++) {
+      b[i] += phi[i] * pt.y;
+      for (let j = 0; j < m; j++) {
+        A[i][j] += phi[i] * phi[j];
+      }
+    }
+  }
+
+  for (let i = 1; i < m; i++) {
+    A[i][i] += alpha;
+  }
+
+  const aug = A.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < m; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < m; r++) {
+      if (Math.abs(aug[r][col]) > Math.abs(aug[pivot][col])) pivot = r;
+    }
+    [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
+    const diag = aug[col][col] || 1e-12;
+    for (let r = 0; r < m; r++) {
+      if (r === col) continue;
+      const factor = aug[r][col] / diag;
+      for (let c = col; c <= m; c++) {
+        aug[r][c] -= factor * aug[col][c];
+      }
+    }
+  }
+
+  const weights = aug.map((row, i) => row[m] / (row[i] || 1e-12));
+  const predict = (x: number) =>
+    weights.reduce((acc, w, k) => acc + w * x ** k, 0);
+  const mse = (pts: ReadonlyArray<{ x: number; y: number }>) =>
+    pts.reduce((acc, pt) => acc + (predict(pt.x) - pt.y) ** 2, 0) / pts.length;
+
+  const weightNormSq = weights.slice(1).reduce((acc, w) => acc + w * w, 0);
+  return {
+    weights,
+    predict,
+    trainMse: mse(trainPts),
+    valMse: mse(valPts),
+    penalty: alpha * weightNormSq,
+    weightNorm: Math.sqrt(weightNormSq),
+  };
+}

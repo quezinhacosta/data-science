@@ -9,6 +9,7 @@ import {
   evaluateLogisticModel,
   computeClassificationMetrics,
   computeExactRoc,
+  fitPolynomialRidge,
 } from '../src/lib/math';
 
 test('solveTwoPointLinearSystem resolve o exemplo exato dos apartamentos (40->90k, 100->150k)', () => {
@@ -86,4 +87,28 @@ test('computeClassificationMetrics e computeExactRoc reproduzem o exemplo da pá
 
   const roc = computeExactRoc(samples);
   assert.ok(roc.auc > 0.6 && roc.auc < 0.75);
+});
+
+test('fitPolynomialRidge evidencia overfitting sem L2 e redução do erro de validação com L2', () => {
+  const train = [
+    { x: -2.0, y: 2.2 },
+    { x: -1.2, y: 0.4 },
+    { x: -0.4, y: 1.3 },
+    { x: 0.4, y: 0.8 },
+    { x: 1.2, y: 2.7 },
+    { x: 2.0, y: 3.1 },
+  ];
+  const val = [
+    { x: -1.6, y: 1.4 },
+    { x: -0.8, y: 0.7 },
+    { x: 0.8, y: 1.8 },
+    { x: 1.6, y: 2.7 },
+  ];
+
+  const overfit = fitPolynomialRidge(train, val, 5, 0);
+  const regularized = fitPolynomialRidge(train, val, 5, 2.0);
+  assert.ok(overfit.trainMse < 1e-6);
+  assert.ok(overfit.valMse > 0.8);
+  assert.ok(regularized.valMse < overfit.valMse * 0.2);
+  assert.ok(regularized.weightNorm < overfit.weightNorm);
 });
