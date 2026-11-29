@@ -123,9 +123,28 @@ export function VectorProjectionSimulator() {
   };
 
   const gjState = getGaussState();
-  const fmt = (v: number) => {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const fmt = (v: number): string => {
+    if (!Number.isFinite(v) || Math.abs(v) < 1e-10) return '0';
     if (Number.isInteger(v)) return v.toString();
-    return v.toFixed(4).replace(/\.?0+$/, '');
+    for (let den = 2; den <= 120; den++) {
+      const num = Math.round(v * den);
+      if (Math.abs(v - num / den) < 1e-8) {
+        const g = gcd(Math.abs(num), den);
+        const n = num / g;
+        const d = den / g;
+        if (d === 1) return n.toString();
+        return n < 0 ? `-\\frac{${Math.abs(n)}}{${d}}` : `\\frac{${n}}{${d}}`;
+      }
+    }
+    const cleaned = v.toFixed(4).replace(/\.?0+$/, '');
+    return cleaned === '-0' ? '0' : cleaned;
+  };
+  const fmtPlain = (v: number): string => {
+    if (!Number.isFinite(v) || Math.abs(v) < 1e-10) return '0';
+    if (Number.isInteger(v)) return v.toString();
+    const cleaned = v.toFixed(4).replace(/\.?0+$/, '');
+    return cleaned === '-0' ? '0' : cleaned;
   };
 
   return (
@@ -409,8 +428,8 @@ export function VectorProjectionSimulator() {
               <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 text-xs text-emerald-200">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>
-                  Solução exata encontrada com erro zero: <strong>w₀ = {fmt(gjState.rhs[0])}</strong> (valor base) e{' '}
-                  <strong>w₁ = {fmt(gjState.rhs[1])}</strong> (preço/m²).
+                  Solução exata encontrada com erro zero: <strong>w₀ = {fmtPlain(gjState.rhs[0])}</strong> (valor base) e{' '}
+                  <strong>w₁ = {fmtPlain(gjState.rhs[1])}</strong> (preço/m²).
                 </span>
               </div>
             )}
