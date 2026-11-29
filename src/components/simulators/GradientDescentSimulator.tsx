@@ -134,19 +134,18 @@ export function GradientDescentSimulator() {
 
   const applyPreset = (presetKey: string) => {
     setSelectedPreset(presetKey);
+    const startW1 = 0.2;
     if (presetKey === 'slow') {
       setLearningRate(0.03);
-      setInitialW1(0.2);
     } else if (presetKey === 'optimal') {
       setLearningRate(0.11);
-      setInitialW1(0.2);
     } else if (presetKey === 'oscillating') {
       setLearningRate(0.19);
-      setInitialW1(0.2);
     } else if (presetKey === 'diverging') {
       setLearningRate(0.23);
-      setInitialW1(0.2);
     }
+    setInitialW1(startW1);
+    resetSimulation(startW1);
   };
 
   const currentGrad = computeGradW1(currentW1);
